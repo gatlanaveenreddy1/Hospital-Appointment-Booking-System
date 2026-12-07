@@ -1,5 +1,5 @@
 require('dotenv').config();
-const bcrypt = require('bcrypt');
+const bcrypt = require('../utils/password');
 const db = require('./db');
 const { initializeSchema } = require('./initDb');
 

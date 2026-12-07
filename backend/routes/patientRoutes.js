@@ -1,5 +1,5 @@
 const express = require('express');
-const bcrypt = require('bcrypt');
+const bcrypt = require('../utils/password');
 const db = require('../database/db');
 const { authenticatePatient } = require('../middleware/auth');
 const { getTodayIsoDate } = require('../utils/slots');

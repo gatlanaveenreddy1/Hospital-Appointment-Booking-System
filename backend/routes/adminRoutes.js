@@ -1,5 +1,5 @@
 const express = require('express');
-const bcrypt = require('bcrypt');
+const bcrypt = require('../utils/password');
 const db = require('../database/db');
 const {
   ADMIN_COOKIE_NAME,

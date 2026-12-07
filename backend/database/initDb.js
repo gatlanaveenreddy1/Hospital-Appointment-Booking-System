@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const bcrypt = require('bcrypt');
+const bcrypt = require('../utils/password');
 const db = require('./db');
 
 async function initializeSchema() {

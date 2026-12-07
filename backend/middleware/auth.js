@@ -163,7 +163,7 @@ async function authenticateUserOrAdmin(req, res, next) {
         const decoded = jwt.verify(token, JWT_SECRET);
         if (decoded && decoded.role === 'patient' && Number.isInteger(decoded.id)) {
           const patient = await db.get(
-            'SELECT id, full_name, email, status FROM patients WHERE id = ? AND status = "Active"',
+            "SELECT id, full_name, email, status FROM patients WHERE id = ? AND status = 'Active'",
             [decoded.id]
           );
           if (patient) {

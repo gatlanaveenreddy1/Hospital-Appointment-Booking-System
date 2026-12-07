@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maha-care-app-v10';
+const CACHE_NAME = 'maha-care-app-v11';
 
 const APP_SHELL_ASSETS = [
   '/',

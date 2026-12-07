@@ -9,7 +9,11 @@ function errorHandler(err, _req, res, _next) {
     return res.status(400).json({ error: 'Invalid JSON request body.' });
   }
 
-  if (err && err.code === 'SQLITE_CONSTRAINT') {
+  if (
+    err &&
+    (err.code === 'SQLITE_CONSTRAINT' ||
+      (err.code === 'ERR_SQLITE_ERROR' && String(err.message || '').toLowerCase().includes('constraint')))
+  ) {
     return res.status(409).json({ error: 'A database constraint conflict occurred (duplicate or invalid reference).' });
   }
 

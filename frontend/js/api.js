@@ -32,6 +32,32 @@ function renderStatusBadge(status) {
   return `<span class="${getStatusBadgeClass(status)}">${escapeHtml(status)}</span>`;
 }
 
+function extractErrorMessage(data, rawText, status) {
+  if (data && typeof data === 'object') {
+    if (typeof data.error === 'string' && data.error.trim()) {
+      return data.error;
+    }
+    if (data.error && typeof data.error === 'object') {
+      if (typeof data.error.message === 'string' && data.error.message.trim()) {
+        return data.error.message;
+      }
+      if (typeof data.error.error === 'string' && data.error.error.trim()) {
+        return data.error.error;
+      }
+      if (typeof data.error.code === 'string' && data.error.code.trim()) {
+        return `Server error (${data.error.code}). Please try again.`;
+      }
+    }
+    if (typeof data.message === 'string' && data.message.trim()) {
+      return data.message;
+    }
+  }
+  if (rawText && !rawText.trim().startsWith('<')) {
+    return rawText.trim().slice(0, 200);
+  }
+  return `Request failed with status ${status}`;
+}
+
 async function apiRequest(url, options = {}) {
   const { method = 'GET', body = null, authRole = 'patient', redirectOn401 = true } = options;
 
@@ -51,9 +77,10 @@ async function apiRequest(url, options = {}) {
   }
 
   const response = await fetch(url, fetchOptions);
+  const rawText = await response.text();
   let data = {};
   try {
-    data = await response.json();
+    data = rawText ? JSON.parse(rawText) : {};
   } catch (_err) {
     data = {};
   }
@@ -68,7 +95,7 @@ async function apiRequest(url, options = {}) {
         window.location.href = '/index.html';
       }
     }
-    const err = new Error(data.error || `Request failed with status ${response.status}`);
+    const err = new Error(extractErrorMessage(data, rawText, response.status));
     err.status = response.status;
     err.data = data;
     throw err;
