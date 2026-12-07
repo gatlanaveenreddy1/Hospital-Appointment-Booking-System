@@ -9,16 +9,14 @@ async function seedDatabase({ force = false } = {}) {
   await initializeSchema();
 
   const existingDepts = await db.get('SELECT COUNT(*) AS count FROM departments');
-  const existingPatients = await db.get('SELECT COUNT(*) AS count FROM patients');
   const existingAdmins = await db.get('SELECT COUNT(*) AS count FROM admins');
 
   if (
     !force &&
     Number(existingDepts.count) > 0 &&
-    Number(existingPatients.count) > 0 &&
     Number(existingAdmins.count) > 0
   ) {
-    return { seeded: false, message: 'Database already contains data.' };
+    return { seeded: false, message: 'Database already initialized.' };
   }
 
   if (force) {

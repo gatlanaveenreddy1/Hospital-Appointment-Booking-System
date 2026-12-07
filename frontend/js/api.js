@@ -109,7 +109,8 @@ async function apiRequest(url, options = {}) {
   const fetchOptions = {
     method,
     headers,
-    credentials: 'include'
+    credentials: 'include',
+    cache: 'no-store'
   };
 
   if (body !== null && body !== undefined) {

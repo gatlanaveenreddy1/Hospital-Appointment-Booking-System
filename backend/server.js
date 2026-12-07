@@ -22,6 +22,19 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
+// Prevent browser/CDN caching on all dynamic API responses
+app.use((req, res, next) => {
+  const isStaticAsset =
+    req.path === '/' ||
+    /\.(html|css|js|png|svg|ico|json|webp|woff2?)$/i.test(req.path);
+  if (!isStaticAsset) {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+  }
+  next();
+});
+
 // Serve static frontend files
 app.use(express.static(FRONTEND_DIR));
 

@@ -506,6 +506,31 @@ router.put('/appointments/:id', authenticateAdmin, async (req, res, next) => {
   }
 });
 
+// DELETE /admin/appointments/:id/ - Admin deletes an appointment record
+router.delete('/appointments/:id', authenticateAdmin, async (req, res, next) => {
+  try {
+    const appointmentId = parsePositiveInt(req.params.id);
+    if (!appointmentId) {
+      return res.status(400).json({ error: 'Invalid appointment ID.' });
+    }
+
+    const existing = await db.get(
+      'SELECT id, appointment_code FROM appointments WHERE id = ?',
+      [appointmentId]
+    );
+    if (!existing) {
+      return res.status(404).json({ error: 'Appointment not found.' });
+    }
+
+    await db.run('DELETE FROM appointments WHERE id = ?', [appointmentId]);
+    return res.status(200).json({
+      message: `Appointment ${existing.appointment_code} deleted successfully.`
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 // Shared validator for doctor creation and update
 function validateDoctorPayload(body) {
   const {

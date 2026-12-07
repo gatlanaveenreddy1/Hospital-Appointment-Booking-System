@@ -6,6 +6,32 @@ document.addEventListener('DOMContentLoaded', async () => {
   let cachedDoctors = [];
   let cachedPatients = [];
   let cachedAppointments = [];
+  let pendingDeleteCallback = null;
+
+  const confirmDeleteBtn = document.getElementById('confirmDeleteActionBtn');
+  if (confirmDeleteBtn) {
+    confirmDeleteBtn.addEventListener('click', async () => {
+      if (!pendingDeleteCallback) return;
+      const fn = pendingDeleteCallback;
+      pendingDeleteCallback = null;
+      confirmDeleteBtn.disabled = true;
+      confirmDeleteBtn.textContent = 'Deleting...';
+      try {
+        await fn();
+      } finally {
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.textContent = 'Delete Permanently';
+        closeModal('confirmDeleteModal');
+      }
+    });
+  }
+
+  function requestDeleteConfirmation(title, message, onConfirm) {
+    document.getElementById('confirmDeleteTitle').textContent = title;
+    document.getElementById('confirmDeleteMessage').textContent = message;
+    pendingDeleteCallback = onConfirm;
+    openModal('confirmDeleteModal');
+  }
 
   // Tab switching
   document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -127,6 +153,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                   ? `<button type="button" class="btn btn-danger btn-sm quick-appt-btn" data-id="${apt.id}" data-status="Cancelled">Cancel</button>`
                   : ''}
                 <button type="button" class="btn btn-outline btn-sm edit-appt-btn" data-id="${apt.id}">Manage</button>
+                <button type="button" class="btn btn-danger btn-sm delete-appt-btn" data-id="${apt.id}">Delete</button>
               </div>
             </td>
           </tr>
@@ -159,6 +186,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     container.querySelectorAll('.edit-appt-btn').forEach((btn) => {
       btn.addEventListener('click', () => openAppointmentModal(btn.dataset.id));
     });
+    container.querySelectorAll('.delete-appt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => deleteAppointment(btn.dataset.id));
+    });
+  }
+
+  function deleteAppointment(appointmentId) {
+    const apt = cachedAppointments.find((a) => a.id === Number(appointmentId));
+    const code = apt ? apt.appointment_code : `#${appointmentId}`;
+    requestDeleteConfirmation(
+      'Delete Appointment',
+      `Permanently delete appointment ${code}? This cannot be undone.`,
+      async () => {
+        HospitalAPI.hideAlert('adminAlert');
+        try {
+          const res = await HospitalAPI.apiRequest(`/admin/appointments/${appointmentId}/`, {
+            method: 'DELETE',
+            authRole: 'admin'
+          });
+          HospitalAPI.showAlert('adminAlert', res.message, 'success');
+          await Promise.all([loadDashboardStats(), loadAppointments(), loadPatients()]);
+        } catch (err) {
+          HospitalAPI.showAlert('adminAlert', err.message || 'Failed to delete appointment.', 'error');
+        }
+      }
+    );
   }
 
   function openAppointmentModal(id, presetStatus = null) {
@@ -374,24 +426,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  async function deleteDoctor(doctorId) {
+  function deleteDoctor(doctorId) {
     const doc = cachedDoctors.find((d) => d.id === Number(doctorId));
     const name = doc ? doc.full_name : 'this doctor';
-    if (!window.confirm(`Delete ${name}? Any associated appointments will also be removed.`)) {
-      return;
-    }
-
-    HospitalAPI.hideAlert('adminAlert');
-    try {
-      const res = await HospitalAPI.apiRequest(`/admin/doctors/${doctorId}/`, {
-        method: 'DELETE',
-        authRole: 'admin'
-      });
-      HospitalAPI.showAlert('adminAlert', res.message, 'success');
-      await Promise.all([loadDashboardStats(), loadDoctors(), loadAppointments()]);
-    } catch (err) {
-      HospitalAPI.showAlert('adminAlert', err.message || 'Failed to delete doctor.', 'error');
-    }
+    requestDeleteConfirmation(
+      'Delete Doctor',
+      `Delete ${name}? Any associated appointments will also be removed.`,
+      async () => {
+        HospitalAPI.hideAlert('adminAlert');
+        try {
+          const res = await HospitalAPI.apiRequest(`/admin/doctors/${doctorId}/`, {
+            method: 'DELETE',
+            authRole: 'admin'
+          });
+          HospitalAPI.showAlert('adminAlert', res.message, 'success');
+          await Promise.all([loadDashboardStats(), loadDoctors(), loadAppointments()]);
+        } catch (err) {
+          HospitalAPI.showAlert('adminAlert', err.message || 'Failed to delete doctor.', 'error');
+        }
+      }
+    );
   }
 
   // ---------------- PATIENTS ----------------
@@ -552,24 +606,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  async function deletePatient(patientId) {
+  function deletePatient(patientId) {
     const pat = cachedPatients.find((p) => p.id === Number(patientId));
     const name = pat ? pat.full_name : 'this patient';
-    if (!window.confirm(`Delete patient record for ${name}? Their appointments will also be removed.`)) {
-      return;
-    }
-
-    HospitalAPI.hideAlert('adminAlert');
-    try {
-      const res = await HospitalAPI.apiRequest(`/admin/patients/${patientId}/`, {
-        method: 'DELETE',
-        authRole: 'admin'
-      });
-      HospitalAPI.showAlert('adminAlert', res.message, 'success');
-      await Promise.all([loadDashboardStats(), loadPatients(), loadAppointments()]);
-    } catch (err) {
-      HospitalAPI.showAlert('adminAlert', err.message || 'Failed to delete patient.', 'error');
-    }
+    requestDeleteConfirmation(
+      'Delete Patient Record',
+      `Delete patient record for ${name}? Their appointments will also be removed.`,
+      async () => {
+        HospitalAPI.hideAlert('adminAlert');
+        try {
+          const res = await HospitalAPI.apiRequest(`/admin/patients/${patientId}/`, {
+            method: 'DELETE',
+            authRole: 'admin'
+          });
+          HospitalAPI.showAlert('adminAlert', res.message, 'success');
+          await Promise.all([loadDashboardStats(), loadPatients(), loadAppointments()]);
+        } catch (err) {
+          HospitalAPI.showAlert('adminAlert', err.message || 'Failed to delete patient.', 'error');
+        }
+      }
+    );
   }
 
   // Filter Listeners
@@ -631,6 +687,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   try {
+    const health = await HospitalAPI.apiRequest('/health', { redirectOn401: false });
+    const isRemoteHost = !['localhost', '127.0.0.1'].includes(window.location.hostname);
+    if (isRemoteHost && health && health.persistent_cloud_db === false) {
+      HospitalAPI.showAlert(
+        'adminAlert',
+        'Warning: Cloud database (DATABASE_URL) is not connected yet. Changes are stored in temporary serverless memory and will reset on refresh. Connect Neon Postgres in Vercel Storage.',
+        'warning'
+      );
+    }
     await loadDashboardStats();
     await loadDepartments();
     await Promise.all([loadAppointments(), loadDoctors(), loadPatients()]);

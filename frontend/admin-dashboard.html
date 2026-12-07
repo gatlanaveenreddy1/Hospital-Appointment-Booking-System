@@ -359,6 +359,23 @@
     </div>
   </div>
 
+  <!-- In-Page Delete Confirmation Modal -->
+  <div id="confirmDeleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle">
+    <div class="modal" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 id="confirmDeleteTitle">Confirm Deletion</h3>
+        <button type="button" class="modal-close" data-close-modal="confirmDeleteModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmDeleteMessage" style="color: var(--text-secondary); font-size: 0.94rem;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="confirmDeleteModal">Cancel</button>
+        <button type="button" id="confirmDeleteActionBtn" class="btn btn-danger">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="site-footer">
     &copy; 2026 Maha Care Hospital &amp; Medical Center. Administration Console.
   </footer>
