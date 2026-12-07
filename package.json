@@ -20,6 +20,7 @@
     "node": ">=22.0.0"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.7",

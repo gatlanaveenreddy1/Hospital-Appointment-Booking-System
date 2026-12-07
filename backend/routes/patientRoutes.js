@@ -94,15 +94,15 @@ router.get('/dashboard', authenticatePatient, async (req, res, next) => {
     return res.status(200).json({
       patient: req.patient,
       stats: {
-        total_appointments: statsRow.total_appointments || 0,
-        upcoming_appointments: statsRow.upcoming_appointments || 0,
-        pending_appointments: statsRow.pending_appointments || 0,
-        approved_appointments: statsRow.approved_appointments || 0,
-        completed_appointments: statsRow.completed_appointments || 0,
-        cancelled_appointments: statsRow.cancelled_appointments || 0,
-        total_doctors: doctorsRow.total_doctors || 0,
-        available_doctors: doctorsRow.available_doctors || 0,
-        total_departments: departmentsRow.total_departments || 0
+        total_appointments: Number(statsRow.total_appointments || 0),
+        upcoming_appointments: Number(statsRow.upcoming_appointments || 0),
+        pending_appointments: Number(statsRow.pending_appointments || 0),
+        approved_appointments: Number(statsRow.approved_appointments || 0),
+        completed_appointments: Number(statsRow.completed_appointments || 0),
+        cancelled_appointments: Number(statsRow.cancelled_appointments || 0),
+        total_doctors: Number(doctorsRow.total_doctors || 0),
+        available_doctors: Number(doctorsRow.available_doctors || 0),
+        total_departments: Number(departmentsRow.total_departments || 0)
       },
       upcoming_appointments: upcomingAppointments,
       all_appointments: allAppointments

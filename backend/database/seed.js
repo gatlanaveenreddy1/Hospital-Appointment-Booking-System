@@ -12,19 +12,28 @@ async function seedDatabase({ force = false } = {}) {
   const existingPatients = await db.get('SELECT COUNT(*) AS count FROM patients');
   const existingAdmins = await db.get('SELECT COUNT(*) AS count FROM admins');
 
-  if (!force && existingDepts.count > 0 && existingPatients.count > 0 && existingAdmins.count > 0) {
+  if (
+    !force &&
+    Number(existingDepts.count) > 0 &&
+    Number(existingPatients.count) > 0 &&
+    Number(existingAdmins.count) > 0
+  ) {
     return { seeded: false, message: 'Database already contains data.' };
   }
 
   if (force) {
-    await db.exec(`
-      DELETE FROM appointments;
-      DELETE FROM doctors;
-      DELETE FROM patients;
-      DELETE FROM admins;
-      DELETE FROM departments;
-      DELETE FROM sqlite_sequence WHERE name IN ('appointments', 'doctors', 'patients', 'admins', 'departments');
-    `);
+    if (db.isPostgres) {
+      await db.exec('TRUNCATE appointments, doctors, patients, admins, departments RESTART IDENTITY CASCADE;');
+    } else {
+      await db.exec(`
+        DELETE FROM appointments;
+        DELETE FROM doctors;
+        DELETE FROM patients;
+        DELETE FROM admins;
+        DELETE FROM departments;
+        DELETE FROM sqlite_sequence WHERE name IN ('appointments', 'doctors', 'patients', 'admins', 'departments');
+      `);
+    }
   }
 
   // 1. Seed Departments

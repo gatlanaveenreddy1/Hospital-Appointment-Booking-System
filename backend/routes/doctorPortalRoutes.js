@@ -84,11 +84,11 @@ router.get('/dashboard', authenticateDoctor, async (req, res, next) => {
     return res.status(200).json({
       doctor: req.doctor,
       stats: {
-        total_appointments: stats.total_appointments || 0,
-        pending_appointments: stats.pending_appointments || 0,
-        approved_appointments: stats.approved_appointments || 0,
-        completed_appointments: stats.completed_appointments || 0,
-        cancelled_appointments: stats.cancelled_appointments || 0
+        total_appointments: Number(stats.total_appointments || 0),
+        pending_appointments: Number(stats.pending_appointments || 0),
+        approved_appointments: Number(stats.approved_appointments || 0),
+        completed_appointments: Number(stats.completed_appointments || 0),
+        cancelled_appointments: Number(stats.cancelled_appointments || 0)
       }
     });
   } catch (err) {
