@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Maha Care" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>View Doctors | Maha Care Health Portal</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="has-bottom-nav">
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/dashboard.html" class="brand">
+        <span class="brand-icon">+</span>
+        <span>
+          Maha Care
+          <span class="brand-sub">Patient Portal</span>
+        </span>
+      </a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/dashboard.html">Dashboard</a></li>
+        <li><a href="/doctors.html" class="active">View Doctors</a></li>
+        <li><a href="/book-appointment.html">Book Appointment</a></li>
+        <li><a href="/appointment-history.html">Appointment History</a></li>
+        <li><a href="/profile.html">Patient Profile</a></li>
+        <li><button type="button" id="logoutBtn" class="btn-logout">Logout</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Hospital Doctors &amp; Specialists</h1>
+        <p class="page-subtitle">Explore doctors by department, specialization, and live availability.</p>
+      </div>
+      <a href="/book-appointment.html" class="btn btn-teal">+ Book Appointment</a>
+    </div>
+
+    <div id="doctorsAlert" class="alert hidden" role="alert"></div>
+
+    <section class="filter-bar">
+      <input
+        type="search"
+        id="doctorSearch"
+        class="form-control"
+        placeholder="Search by doctor name or specialization..."
+        aria-label="Search doctors"
+      />
+      <select id="departmentFilter" class="form-control" aria-label="Filter by department">
+        <option value="">All Departments</option>
+      </select>
+      <select id="availabilityFilter" class="form-control" aria-label="Filter by availability">
+        <option value="All">All Availability</option>
+        <option value="Available">Available</option>
+        <option value="On Leave">On Leave</option>
+        <option value="Unavailable">Unavailable</option>
+      </select>
+    </section>
+
+    <section id="bookingFilterBar" class="tabs-bar" aria-label="Filter doctors by your booking status">
+      <button type="button" class="tab-btn active" data-booking-filter="All">All Doctors</button>
+      <button type="button" class="tab-btn" data-booking-filter="Approved">Approved</button>
+      <button type="button" class="tab-btn" data-booking-filter="Pending">Pending (Remaining)</button>
+      <button type="button" class="tab-btn" data-booking-filter="Completed">Completed</button>
+      <button type="button" class="tab-btn" data-booking-filter="Cancelled">Cancelled</button>
+    </section>
+
+    <section id="doctorsGrid" class="doctors-grid">
+      <p class="text-muted">Loading doctors from hospital directory...</p>
+    </section>
+  </main>
+
+  <!-- Doctor Details Modal -->
+  <div id="doctorDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalDoctorName">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalDoctorName">Doctor Details</h3>
+        <button type="button" class="modal-close" id="closeDoctorModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalDoctorBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="closeDoctorModalBtn">Close</button>
+        <a href="/book-appointment.html" id="modalBookBtn" class="btn btn-teal">Book Consultation</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient Cancel Booked Appointment Modal -->
+  <div id="patientCancelModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="patientCancelTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="patientCancelTitle">Cancel Booked Appointment</h3>
+        <button type="button" class="modal-close" id="closePatientCancelModal">&times;</button>
+      </div>
+      <form id="patientCancelForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="patientCancelAptId" />
+          <div id="patientCancelModalAlert" class="alert hidden" role="alert"></div>
+          <div id="patientCancelSummary" style="margin-bottom: 1rem; font-size: 0.92rem; color: var(--text-secondary);"></div>
+          <div class="form-group">
+            <label for="patientCancelReason">Cancellation Reason <span style="color: var(--danger);">*</span></label>
+            <textarea
+              id="patientCancelReason"
+              class="form-control"
+              rows="3"
+              placeholder="Please enter your reason for cancelling (minimum 3 characters)..."
+              required
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="dismissPatientCancelBtn">Keep Appointment</button>
+          <button type="submit" id="confirmPatientCancelBtn" class="btn btn-danger">Confirm Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    &copy; 2026 Maha Care Hospital &amp; Medical Center. Patient Portal.
+  </footer>
+
+  <nav class="mobile-app-nav" aria-label="Mobile app navigation">
+    <a href="/dashboard.html"><span class="nav-ico">&#127968;</span><span>Home</span></a>
+    <a href="/doctors.html" class="active"><span class="nav-ico">&#129658;</span><span>Doctors</span></a>
+    <a href="/book-appointment.html"><span class="nav-ico">&#10133;</span><span>Book</span></a>
+    <a href="/appointment-history.html"><span class="nav-ico">&#128203;</span><span>History</span></a>
+    <a href="/profile.html"><span class="nav-ico">&#128100;</span><span>Profile</span></a>
+  </nav>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/doctors.js"></script>
+</body>
+</html>

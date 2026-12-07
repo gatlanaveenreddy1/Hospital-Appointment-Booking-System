@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Maha Care" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>Appointment History | Maha Care Health Portal</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="has-bottom-nav">
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/dashboard.html" class="brand">
+        <span class="brand-icon">+</span>
+        <span>
+          Maha Care
+          <span class="brand-sub">Patient Portal</span>
+        </span>
+      </a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/dashboard.html">Dashboard</a></li>
+        <li><a href="/doctors.html">View Doctors</a></li>
+        <li><a href="/book-appointment.html">Book Appointment</a></li>
+        <li><a href="/appointment-history.html" class="active">Appointment History</a></li>
+        <li><a href="/profile.html">Patient Profile</a></li>
+        <li><button type="button" id="logoutBtn" class="btn-logout">Logout</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Appointment History</h1>
+        <p class="page-subtitle">Your private consultation records and current approval statuses.</p>
+      </div>
+      <a href="/book-appointment.html" class="btn btn-teal">+ Book New Appointment</a>
+    </div>
+
+    <div id="historyAlert" class="alert hidden" role="alert"></div>
+
+    <section class="filter-bar" style="justify-content: space-between;">
+      <div id="historyStatusTabs" class="tabs-bar" style="margin-bottom: 0; padding: 0.25rem;">
+        <button type="button" class="tab-btn active" data-hist-status="All">All</button>
+        <button type="button" class="tab-btn" data-hist-status="Approved">Approved</button>
+        <button type="button" class="tab-btn" data-hist-status="Pending">Pending (Remaining)</button>
+        <button type="button" class="tab-btn" data-hist-status="Completed">Completed</button>
+        <button type="button" class="tab-btn" data-hist-status="Cancelled">Cancelled</button>
+      </div>
+      <select id="statusFilter" class="form-control" style="max-width: 220px;" aria-label="Filter by status">
+        <option value="All">All Statuses</option>
+        <option value="Approved">Approved</option>
+        <option value="Pending">Pending</option>
+        <option value="Completed">Completed</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">My Appointments</h2>
+        <span id="historyCount" class="badge badge-dept">0 records</span>
+      </div>
+      <div class="card-body">
+        <div id="historyContainer">
+          <p class="text-muted">Loading your appointment history...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Maha Care Hospital &amp; Medical Center. Patient Portal.
+  </footer>
+
+  <nav class="mobile-app-nav" aria-label="Mobile app navigation">
+    <a href="/dashboard.html"><span class="nav-ico">&#127968;</span><span>Home</span></a>
+    <a href="/doctors.html"><span class="nav-ico">&#129658;</span><span>Doctors</span></a>
+    <a href="/book-appointment.html"><span class="nav-ico">&#10133;</span><span>Book</span></a>
+    <a href="/appointment-history.html" class="active"><span class="nav-ico">&#128203;</span><span>History</span></a>
+    <a href="/profile.html"><span class="nav-ico">&#128100;</span><span>Profile</span></a>
+  </nav>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/appointment-history.js"></script>
+</body>
+</html>

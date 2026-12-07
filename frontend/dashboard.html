@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Maha Care" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>Patient Dashboard | Maha Care Health Portal</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="has-bottom-nav">
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/dashboard.html" class="brand">
+        <span class="brand-icon">+</span>
+        <span>
+          Maha Care
+          <span class="brand-sub">Patient Portal</span>
+        </span>
+      </a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/dashboard.html" class="active">Dashboard</a></li>
+        <li><a href="/doctors.html">View Doctors</a></li>
+        <li><a href="/book-appointment.html">Book Appointment</a></li>
+        <li><a href="/appointment-history.html">Appointment History</a></li>
+        <li><a href="/profile.html">Patient Profile</a></li>
+        <li><button type="button" id="logoutBtn" class="btn-logout">Logout</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="dashboardAlert" class="alert hidden" role="alert"></div>
+
+    <section class="hero-banner">
+      <div>
+        <h1 id="welcomeHeading">Welcome back</h1>
+        <p>Manage your appointments, explore Maha Care specialists, and keep your health contact details up to date.</p>
+      </div>
+      <div class="hero-actions">
+        <a href="/doctors.html" class="btn btn-outline" style="background: rgba(255,255,255,0.14); color: #ffffff; border-color: rgba(255,255,255,0.35);">
+          Find a Doctor
+        </a>
+        <a href="/book-appointment.html" class="btn btn-teal" style="background: #ffffff; color: var(--primary-blue);">
+          + Book Appointment
+        </a>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Patient statistics">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Upcoming Visits</div>
+          <div class="stat-value" id="statUpcoming">--</div>
+          <div class="stat-meta">Pending or Approved</div>
+        </div>
+        <div class="stat-icon teal">&#128197;</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Appointments</div>
+          <div class="stat-value" id="statTotal">--</div>
+          <div class="stat-meta" id="statBreakdown">Loading summary...</div>
+        </div>
+        <div class="stat-icon blue">&#128203;</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Available Doctors</div>
+          <div class="stat-value" id="statDoctors">--</div>
+          <div class="stat-meta">Ready for consultation</div>
+        </div>
+        <div class="stat-icon green">&#129658;</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Departments</div>
+          <div class="stat-value" id="statDepartments">--</div>
+          <div class="stat-meta">Medical specialties</div>
+        </div>
+        <div class="stat-icon amber">&#127973;</div>
+      </div>
+    </section>
+
+    <section class="quick-actions" aria-label="Quick navigation">
+      <a href="/doctors.html" class="quick-action-card">
+        <div class="stat-icon blue">&#128104;&#8205;&#9877;&#65039;</div>
+        <div>
+          <strong>View Doctors</strong>
+          <div class="form-hint">Browse specializations &amp; schedules</div>
+        </div>
+      </a>
+      <a href="/book-appointment.html" class="quick-action-card">
+        <div class="stat-icon teal">&#128337;</div>
+        <div>
+          <strong>Book Appointment</strong>
+          <div class="form-hint">Pick a department, doctor &amp; slot</div>
+        </div>
+      </a>
+      <a href="/appointment-history.html" class="quick-action-card">
+        <div class="stat-icon green">&#128220;</div>
+        <div>
+          <strong>Appointment History</strong>
+          <div class="form-hint">Track statuses &amp; clinic notes</div>
+        </div>
+      </a>
+      <a href="/profile.html" class="quick-action-card">
+        <div class="stat-icon amber">&#128100;</div>
+        <div>
+          <strong>Patient Profile</strong>
+          <div class="form-hint">Review or update your details</div>
+        </div>
+      </a>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">My Appointments (Approved &amp; Remaining)</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;">
+          <div id="dashStatusTabs" class="tabs-bar" style="margin-bottom: 0; padding: 0.25rem;">
+            <button type="button" class="tab-btn active" data-dash-status="All">All</button>
+            <button type="button" class="tab-btn" data-dash-status="Approved">Approved</button>
+            <button type="button" class="tab-btn" data-dash-status="Pending">Pending</button>
+            <button type="button" class="tab-btn" data-dash-status="Completed">Completed</button>
+            <button type="button" class="tab-btn" data-dash-status="Cancelled">Cancelled</button>
+          </div>
+          <a href="/appointment-history.html" class="btn btn-outline btn-sm">Full History</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="upcomingContainer">
+          <p class="text-muted">Loading appointments...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Maha Care Hospital &amp; Medical Center. Patient Portal.
+  </footer>
+
+  <nav class="mobile-app-nav" aria-label="Mobile app navigation">
+    <a href="/dashboard.html" class="active"><span class="nav-ico">&#127968;</span><span>Home</span></a>
+    <a href="/doctors.html"><span class="nav-ico">&#129658;</span><span>Doctors</span></a>
+    <a href="/book-appointment.html"><span class="nav-ico">&#10133;</span><span>Book</span></a>
+    <a href="/appointment-history.html"><span class="nav-ico">&#128203;</span><span>History</span></a>
+    <a href="/profile.html"><span class="nav-ico">&#128100;</span><span>Profile</span></a>
+  </nav>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

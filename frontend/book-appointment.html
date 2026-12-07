@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Maha Care" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>Book Appointment | Maha Care Health Portal</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="has-bottom-nav">
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/dashboard.html" class="brand">
+        <span class="brand-icon">+</span>
+        <span>
+          Maha Care
+          <span class="brand-sub">Patient Portal</span>
+        </span>
+      </a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/dashboard.html">Dashboard</a></li>
+        <li><a href="/doctors.html">View Doctors</a></li>
+        <li><a href="/book-appointment.html" class="active">Book Appointment</a></li>
+        <li><a href="/appointment-history.html">Appointment History</a></li>
+        <li><a href="/profile.html">Patient Profile</a></li>
+        <li><button type="button" id="logoutBtn" class="btn-logout">Logout</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Book an Appointment</h1>
+        <p class="page-subtitle">Choose a department, specialist, date, and open consultation time slot.</p>
+      </div>
+      <a href="/appointment-history.html" class="btn btn-outline">View My Appointments</a>
+    </div>
+
+    <div id="bookingAlert" class="alert hidden" role="alert"></div>
+
+    <div class="booking-layout">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Appointment Details</h2>
+        </div>
+        <div class="card-body">
+          <div class="booking-stepper" id="bookingStepper" aria-label="Booking progress">
+            <div class="step-pill active" id="stepDept"><span class="step-num">1</span><span>Specialty</span></div>
+            <div class="step-pill" id="stepDoctor"><span class="step-num">2</span><span>Doctor</span></div>
+            <div class="step-pill" id="stepSlot"><span class="step-num">3</span><span>Date &amp; Slot</span></div>
+            <div class="step-pill" id="stepConfirm"><span class="step-num">4</span><span>Reason</span></div>
+          </div>
+
+          <form id="bookAppointmentForm" novalidate>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="departmentSelect">1. Select Department</label>
+                <select id="departmentSelect" name="department_id" class="form-control" required>
+                  <option value="">-- Choose Department --</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="doctorSelect">2. Select Doctor</label>
+                <select id="doctorSelect" name="doctor_id" class="form-control" required disabled>
+                  <option value="">-- Select Department First --</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="appointmentDate">3. Select Appointment Date</label>
+                <input type="date" id="appointmentDate" name="appointment_date" class="form-control" required />
+                <span id="dateScheduleHint" class="form-hint">Choose a doctor and date to inspect open consultation slots.</span>
+              </div>
+
+              <div class="form-group full-width">
+                <label>4. Select Available Time Slot</label>
+                <div class="slots-legend">
+                  <span><i class="legend-dot avail"></i> Available</span>
+                  <span><i class="legend-dot sel"></i> Selected</span>
+                  <span><i class="legend-dot bkd"></i> Booked</span>
+                </div>
+                <input type="hidden" id="selectedTimeSlot" name="time_slot" required />
+                <div id="slotsContainer" class="slots-grid">
+                  <div class="text-muted" style="grid-column: 1 / -1; font-size: 0.9rem;">
+                    Select a doctor and date to view available slots.
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="consultationReason">5. Reason for Consultation</label>
+                <textarea
+                  id="consultationReason"
+                  name="reason"
+                  class="form-control"
+                  maxlength="500"
+                  placeholder="Describe your symptoms or reason for visiting (minimum 5 characters)..."
+                  required
+                ></textarea>
+                <span class="form-hint" id="reasonCounter">0 / 500 characters</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <button type="submit" id="confirmBookingBtn" class="btn btn-teal">
+                Confirm Appointment
+              </button>
+              <button type="button" id="resetBookingBtn" class="btn btn-outline">
+                Reset Form
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <aside class="card" style="height: fit-content;">
+        <div class="card-header">
+          <h2 class="card-title">Booking Summary</h2>
+        </div>
+        <div class="card-body" id="bookingSummaryPanel">
+          <p class="text-muted" style="font-size: 0.92rem;">
+            Select a department and doctor to preview consultation hours, floor location, and fee details.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Maha Care Hospital &amp; Medical Center. Patient Portal.
+  </footer>
+
+  <nav class="mobile-app-nav" aria-label="Mobile app navigation">
+    <a href="/dashboard.html"><span class="nav-ico">&#127968;</span><span>Home</span></a>
+    <a href="/doctors.html"><span class="nav-ico">&#129658;</span><span>Doctors</span></a>
+    <a href="/book-appointment.html" class="active"><span class="nav-ico">&#10133;</span><span>Book</span></a>
+    <a href="/appointment-history.html"><span class="nav-ico">&#128203;</span><span>History</span></a>
+    <a href="/profile.html"><span class="nav-ico">&#128100;</span><span>Profile</span></a>
+  </nav>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/book-appointment.js"></script>
+</body>
+</html>

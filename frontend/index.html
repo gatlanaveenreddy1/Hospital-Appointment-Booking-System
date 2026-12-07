@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Maha Care" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>Patient Login | Maha Care Health Portal</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-wrapper">
+    <div class="auth-container">
+      <section class="auth-info">
+        <div>
+          <div class="brand" style="color: #ffffff; margin-bottom: 1.75rem;">
+            <span class="brand-icon" style="background: rgba(255,255,255,0.2);">+</span>
+            <span>
+              Maha Care Hospital
+              <span class="brand-sub" style="color: #ccfbf1;">Patient Care Portal</span>
+            </span>
+          </div>
+          <h1>Trusted Healthcare, Scheduled With Care</h1>
+          <p>
+            Access your personal patient dashboard to review specialists, book consultations,
+            track appointment approvals, and manage your medical contact profile.
+          </p>
+          <ul class="auth-highlights">
+            <li>&#10003; Real-time doctor availability by department</li>
+            <li>&#10003; Instant conflict-free time-slot booking</li>
+            <li>&#10003; Private, protected appointment history</li>
+            <li>&#10003; Verified hospital specialists &amp; care teams</li>
+          </ul>
+        </div>
+        <div style="font-size: 0.84rem; opacity: 0.9;">
+          24/7 Emergency Desk: +1 (800) 555-CARE
+        </div>
+      </section>
+
+      <section class="auth-form-panel">
+        <h2>Patient Sign In</h2>
+        <p class="auth-subtitle">Sign in using your registered patient email and password.</p>
+
+        <div id="loginAlert" class="alert hidden" role="alert"></div>
+
+        <form id="patientLoginForm" novalidate>
+          <div class="form-group">
+            <label for="email">Registered Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              placeholder="patient@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="form-control"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button type="button" class="password-toggle" id="togglePasswordBtn" aria-label="Show password">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            Sign In to Patient Portal
+          </button>
+        </form>
+
+        <div class="auth-footer-links" style="margin-top: 1.35rem;">
+          New patient? <a href="/register.html"><strong>Create a Patient Account &rarr;</strong></a>
+        </div>
+
+        <div class="auth-footer-links">
+          Doctor? <a href="/doctor-login.html">Doctor Portal</a> &bull;
+          Hospital Staff? <a href="/admin-login.html">Admin Portal</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Maha Care Hospital &amp; Medical Center. All rights reserved.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

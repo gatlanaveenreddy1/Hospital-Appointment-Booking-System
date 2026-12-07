@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Maha Care" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>Admin Login | Maha Care Hospital Administration</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-wrapper">
+    <div class="auth-container">
+      <section class="auth-info admin-theme">
+        <div>
+          <div class="brand" style="color: #ffffff; margin-bottom: 1.75rem;">
+            <span class="brand-icon" style="background: rgba(255,255,255,0.2);">+</span>
+            <span>
+              Maha Care Hospital
+              <span class="brand-sub" style="color: #ccfbf1;">Administration Console</span>
+            </span>
+          </div>
+          <h1>Hospital Operations &amp; Clinical Management</h1>
+          <p>
+            Authorized hospital administrators can manage medical staff rosters, review patient records,
+            and oversee appointment approvals across all departments.
+          </p>
+          <ul class="auth-highlights">
+            <li>&#10003; Add, update, and remove doctor profiles</li>
+            <li>&#10003; Approve, complete, or cancel appointments</li>
+            <li>&#10003; View and manage registered patient records</li>
+            <li>&#10003; Live hospital occupancy &amp; summary metrics</li>
+          </ul>
+        </div>
+        <div style="font-size: 0.84rem; opacity: 0.9;">
+          Restricted Access &bull; Role-Based JWT Protection
+        </div>
+      </section>
+
+      <section class="auth-form-panel">
+        <span class="badge badge-dept" style="width: fit-content; margin-bottom: 0.75rem;">Administrator Access</span>
+        <h2>Admin Sign In</h2>
+        <p class="auth-subtitle">Enter your administrator credentials to access the management dashboard.</p>
+
+        <div id="adminLoginAlert" class="alert hidden" role="alert"></div>
+
+        <form id="adminLoginForm" novalidate>
+          <div class="form-group">
+            <label for="adminEmail">Administrator Email</label>
+            <input
+              type="email"
+              id="adminEmail"
+              class="form-control"
+              placeholder="admin@medicare.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="adminPassword">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="adminPassword"
+                class="form-control"
+                placeholder="Enter admin password"
+                autocomplete="current-password"
+                required
+              />
+              <button type="button" class="password-toggle" id="toggleAdminPasswordBtn" aria-label="Show password">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="adminLoginSubmitBtn" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            Sign In to Admin Panel
+          </button>
+        </form>
+
+        <div class="auth-footer-links">
+          Patient? <a href="/index.html">Patient Login</a> &bull;
+          Doctor? <a href="/doctor-login.html">Doctor Portal</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Maha Care Hospital &amp; Medical Center. Administration Portal.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/admin-login.js"></script>
+</body>
+</html>

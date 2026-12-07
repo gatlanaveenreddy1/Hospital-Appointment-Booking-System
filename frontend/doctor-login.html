@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Maha Care" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>Doctor Login | Maha Care Clinical Portal</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-wrapper">
+    <div class="auth-container">
+      <section class="auth-info">
+        <div>
+          <div class="brand" style="color: #ffffff; margin-bottom: 1.75rem;">
+            <span class="brand-icon" style="background: rgba(255,255,255,0.2);">+</span>
+            <span>
+              Maha Care Hospital
+              <span class="brand-sub" style="color: #ccfbf1;">Doctor Clinical Portal</span>
+            </span>
+          </div>
+          <h1>Manage Your Patient Consultations</h1>
+          <p>
+            Sign in to view your upcoming patient appointments, review consultation reasons,
+            and manage or cancel scheduled appointments when required.
+          </p>
+          <ul class="auth-highlights">
+            <li>&#10003; View only appointments assigned to you</li>
+            <li>&#10003; Exclusive authority to cancel appointments</li>
+            <li>&#10003; Review patient contact &amp; clinical details</li>
+            <li>&#10003; Real-time schedule &amp; status updates</li>
+          </ul>
+        </div>
+        <div style="font-size: 0.84rem; opacity: 0.9;">
+          Physician Desk &bull; Role-Protected Access
+        </div>
+      </section>
+
+      <section class="auth-form-panel">
+        <span class="badge badge-dept" style="width: fit-content; margin-bottom: 0.75rem;">Doctor Access</span>
+        <h2>Doctor Sign In</h2>
+        <p class="auth-subtitle">Enter your hospital doctor email and password to view your schedule.</p>
+
+        <div id="doctorLoginAlert" class="alert hidden" role="alert"></div>
+
+        <form id="doctorLoginForm" novalidate>
+          <div class="form-group">
+            <label for="doctorEmail">Doctor Email</label>
+            <input
+              type="email"
+              id="doctorEmail"
+              class="form-control"
+              placeholder="e.carter@medicare.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="doctorPassword">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="doctorPassword"
+                class="form-control"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button type="button" class="password-toggle" id="toggleDoctorPasswordBtn" aria-label="Show password">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="doctorLoginSubmitBtn" class="btn btn-teal" style="width: 100%; margin-top: 0.5rem;">
+            Sign In to Doctor Portal
+          </button>
+        </form>
+
+        <div class="auth-footer-links">
+          Patient? <a href="/index.html">Patient Portal</a> &bull;
+          Administrator? <a href="/admin-login.html">Admin Portal</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Maha Care Hospital &amp; Medical Center. Doctor Clinical Portal.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/doctor-login.js"></script>
+</body>
+</html>

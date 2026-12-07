@@ -1,0 +1,27 @@
+{
+  "name": "medicare-hospital-management",
+  "version": "1.0.0",
+  "description": "Hospital Management and Appointment Booking Website with Node.js, Express, SQLite, and REST APIs",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "seed": "node backend/database/seed.js"
+  },
+  "keywords": [
+    "hospital",
+    "appointment-booking",
+    "express",
+    "sqlite",
+    "rest-api"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "sqlite3": "^5.1.7"
+  }
+}

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Maha Care" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>Patient Registration | Maha Care Health Portal</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-wrapper">
+    <div class="auth-container" style="max-width: 1040px;">
+      <section class="auth-info">
+        <div>
+          <div class="brand" style="color: #ffffff; margin-bottom: 1.75rem;">
+            <span class="brand-icon" style="background: rgba(255,255,255,0.2);">+</span>
+            <span>
+              Maha Care Hospital
+              <span class="brand-sub" style="color: #ccfbf1;">Patient Care Portal</span>
+            </span>
+          </div>
+          <h1>Create Your Patient Portal Account</h1>
+          <p>
+            Register once to browse hospital departments, check specialist schedules,
+            book conflict-free consultations, and track your appointment history online.
+          </p>
+          <ul class="auth-highlights">
+            <li>&#10003; Instant access to all hospital doctors</li>
+            <li>&#10003; Real-time appointment slot selection</li>
+            <li>&#10003; Private, encrypted health contact profile</li>
+            <li>&#10003; Track approvals &amp; consultation notes</li>
+          </ul>
+        </div>
+        <div style="font-size: 0.84rem; opacity: 0.9;">
+          24/7 Emergency Desk: +1 (800) 555-CARE
+        </div>
+      </section>
+
+      <section class="auth-form-panel">
+        <h2>Patient Registration</h2>
+        <p class="auth-subtitle">Fill in your details below to register a new patient account.</p>
+
+        <div id="registerAlert" class="alert hidden" role="alert"></div>
+
+        <form id="patientRegisterForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="regFullName">Full Name</label>
+              <input
+                type="text"
+                id="regFullName"
+                class="form-control"
+                placeholder="John Doe"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="regEmail">Email Address</label>
+              <input
+                type="email"
+                id="regEmail"
+                class="form-control"
+                placeholder="john.doe@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="regPhone">Phone Number</label>
+              <input
+                type="text"
+                id="regPhone"
+                class="form-control"
+                placeholder="+1-555-010-2000"
+                autocomplete="tel"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="regDob">Date of Birth</label>
+              <input type="date" id="regDob" class="form-control" required />
+            </div>
+
+            <div class="form-group">
+              <label for="regGender">Gender</label>
+              <select id="regGender" class="form-control" required>
+                <option value="">-- Select Gender --</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="regBloodGroup">Blood Group (Optional)</label>
+              <select id="regBloodGroup" class="form-control">
+                <option value="">Not Specified</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="regAddress">Residential Address (Optional)</label>
+              <input
+                type="text"
+                id="regAddress"
+                class="form-control"
+                placeholder="Street address, city"
+                autocomplete="street-address"
+              />
+            </div>
+
+            <div class="form-group full-width">
+              <label for="regEmergency">Emergency Contact (Optional)</label>
+              <input
+                type="text"
+                id="regEmergency"
+                class="form-control"
+                placeholder="Contact name and phone number"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="regPassword">Password</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="regPassword"
+                  class="form-control"
+                  placeholder="Minimum 8 characters"
+                  autocomplete="new-password"
+                  required
+                />
+                <button type="button" class="password-toggle" id="toggleRegPasswordBtn" aria-label="Show password">
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regConfirmPassword">Confirm Password</label>
+              <input
+                type="password"
+                id="regConfirmPassword"
+                class="form-control"
+                placeholder="Re-enter password"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+          </div>
+
+          <button type="submit" id="registerSubmitBtn" class="btn btn-teal" style="width: 100%; margin-top: 1.15rem;">
+            Create Patient Account
+          </button>
+        </form>
+
+        <div class="auth-footer-links">
+          Already have an account? <a href="/index.html">Sign In to Patient Portal &rarr;</a>
+        </div>
+        <div class="auth-footer-links">
+          Doctor? <a href="/doctor-login.html">Doctor Portal</a> &bull;
+          Hospital Staff? <a href="/admin-login.html">Admin Portal</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Maha Care Hospital &amp; Medical Center. All rights reserved.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/register.js"></script>
+</body>
+</html>

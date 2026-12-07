@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Maha Care" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>Admin Dashboard | Maha Care Hospital Administration</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/admin-dashboard.html" class="brand">
+        <span class="brand-icon">+</span>
+        <span>
+          Maha Care
+          <span class="brand-sub">Admin Console</span>
+        </span>
+      </a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><span id="adminIdentityBadge" class="badge badge-dept">Administrator</span></li>
+        <li><button type="button" id="adminLogoutBtn" class="btn-logout">Logout</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Hospital Administration Dashboard</h1>
+        <p class="page-subtitle" id="adminWelcomeText">Manage appointments, doctors, and registered patient records.</p>
+      </div>
+    </div>
+
+    <div id="adminAlert" class="alert hidden" role="alert"></div>
+
+    <!-- Summary KPI Cards -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Patients</div>
+          <div class="stat-value" id="admStatPatients">--</div>
+          <div class="stat-meta" id="admStatActivePatients">Loading...</div>
+        </div>
+        <div class="stat-icon blue">&#128101;</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Doctors</div>
+          <div class="stat-value" id="admStatDoctors">--</div>
+          <div class="stat-meta" id="admStatAvailableDoctors">Loading...</div>
+        </div>
+        <div class="stat-icon teal">&#129658;</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Appointments</div>
+          <div class="stat-value" id="admStatAppointments">--</div>
+          <div class="stat-meta" id="admStatApptBreakdown">Loading...</div>
+        </div>
+        <div class="stat-icon green">&#128197;</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Pending Review</div>
+          <div class="stat-value" id="admStatPending">--</div>
+          <div class="stat-meta">Awaiting approval</div>
+        </div>
+        <div class="stat-icon amber">&#9203;</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="appointmentsTab">Appointments</button>
+      <button type="button" class="tab-btn" data-tab="doctorsTab">Doctors</button>
+      <button type="button" class="tab-btn" data-tab="patientsTab">Patients</button>
+    </div>
+
+    <!-- Tab 1: Appointments Management -->
+    <section id="appointmentsTab" class="tab-panel active">
+      <div class="filter-bar">
+        <input type="search" id="admApptSearch" class="form-control" placeholder="Search by code, patient, doctor, or department..." />
+        <select id="admApptStatusFilter" class="form-control" style="max-width: 210px;">
+          <option value="All">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">All Hospital Appointments</h2>
+          <span id="admApptCount" class="badge badge-dept">0 appointments</span>
+        </div>
+        <div class="card-body">
+          <div id="admAppointmentsContainer">
+            <p class="text-muted">Loading appointments...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Doctors Management -->
+    <section id="doctorsTab" class="tab-panel">
+      <div class="filter-bar">
+        <input type="search" id="admDocSearch" class="form-control" placeholder="Search doctors by name or specialization..." />
+        <select id="admDocDeptFilter" class="form-control" style="max-width: 220px;">
+          <option value="">All Departments</option>
+        </select>
+        <button type="button" id="addDoctorBtn" class="btn btn-teal">+ Add Doctor</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Medical Staff Directory</h2>
+          <span id="admDocCount" class="badge badge-dept">0 doctors</span>
+        </div>
+        <div class="card-body">
+          <div id="admDoctorsContainer">
+            <p class="text-muted">Loading doctors...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Patients Management -->
+    <section id="patientsTab" class="tab-panel">
+      <div class="filter-bar">
+        <input type="search" id="admPatientSearch" class="form-control" placeholder="Search patients by name, email, or phone..." />
+        <select id="admPatientStatusFilter" class="form-control" style="max-width: 200px;">
+          <option value="All">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+        <button type="button" id="addPatientBtn" class="btn btn-teal">+ Register Patient</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Registered Patients</h2>
+          <span id="admPatientCount" class="badge badge-dept">0 patients</span>
+        </div>
+        <div class="card-body">
+          <div id="admPatientsContainer">
+            <p class="text-muted">Loading patients...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Doctor Add/Edit Modal -->
+  <div id="doctorFormModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="doctorModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="doctorModalTitle">Add Doctor</h3>
+        <button type="button" class="modal-close" data-close-modal="doctorFormModal">&times;</button>
+      </div>
+      <form id="doctorCrudForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="docFormId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="docFullName">Full Name</label>
+              <input type="text" id="docFullName" class="form-control" placeholder="Dr. Jane Doe" required />
+            </div>
+            <div class="form-group">
+              <label for="docEmail">Email</label>
+              <input type="email" id="docEmail" class="form-control" placeholder="j.doe@medicare.com" required />
+            </div>
+            <div class="form-group">
+              <label for="docPhone">Phone</label>
+              <input type="text" id="docPhone" class="form-control" placeholder="+1-555-800-1200" required />
+            </div>
+            <div class="form-group">
+              <label for="docDepartmentId">Department</label>
+              <select id="docDepartmentId" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="docSpecialization">Specialization</label>
+              <input type="text" id="docSpecialization" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="docQualification">Qualification</label>
+              <input type="text" id="docQualification" class="form-control" placeholder="MD, FACC" required />
+            </div>
+            <div class="form-group">
+              <label for="docExperience">Experience (Years)</label>
+              <input type="number" id="docExperience" class="form-control" min="0" value="5" required />
+            </div>
+            <div class="form-group">
+              <label for="docFee">Consultation Fee (₹)</label>
+              <input type="number" id="docFee" class="form-control" min="0" step="1" value="800" required />
+            </div>
+            <div class="form-group">
+              <label for="docAvailableDays">Available Days</label>
+              <input type="text" id="docAvailableDays" class="form-control" placeholder="Mon, Tue, Wed, Thu, Fri" required />
+            </div>
+            <div class="form-group">
+              <label for="docStatus">Availability Status</label>
+              <select id="docStatus" class="form-control" required>
+                <option value="Available">Available</option>
+                <option value="On Leave">On Leave</option>
+                <option value="Unavailable">Unavailable</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="docTimeStart">Start Time (24h)</label>
+              <input type="time" id="docTimeStart" class="form-control" value="09:00" required />
+            </div>
+            <div class="form-group">
+              <label for="docTimeEnd">End Time (24h)</label>
+              <input type="time" id="docTimeEnd" class="form-control" value="17:00" required />
+            </div>
+            <div class="form-group full-width">
+              <label for="docBio">Bio / Clinical Focus</label>
+              <textarea id="docBio" class="form-control" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="doctorFormModal">Cancel</button>
+          <button type="submit" id="saveDoctorBtn" class="btn btn-primary">Save Doctor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Patient Add/Edit Modal -->
+  <div id="patientFormModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="patientModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="patientModalTitle">Register Patient</h3>
+        <button type="button" class="modal-close" data-close-modal="patientFormModal">&times;</button>
+      </div>
+      <form id="patientCrudForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="patFormId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="patFullName">Full Name</label>
+              <input type="text" id="patFullName" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="patEmail">Email</label>
+              <input type="email" id="patEmail" class="form-control" required />
+            </div>
+            <div class="form-group" id="patPasswordGroup">
+              <label for="patPassword">Initial Password</label>
+              <input type="password" id="patPassword" class="form-control" placeholder="Min 8 characters" />
+            </div>
+            <div class="form-group">
+              <label for="patPhone">Phone</label>
+              <input type="text" id="patPhone" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="patDob">Date of Birth</label>
+              <input type="date" id="patDob" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="patGender">Gender</label>
+              <select id="patGender" class="form-control" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="patBloodGroup">Blood Group</label>
+              <select id="patBloodGroup" class="form-control">
+                <option value="">Not Specified</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="patStatus">Account Status</label>
+              <select id="patStatus" class="form-control" required>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label for="patAddress">Address</label>
+              <input type="text" id="patAddress" class="form-control" />
+            </div>
+            <div class="form-group full-width">
+              <label for="patEmergency">Emergency Contact</label>
+              <input type="text" id="patEmergency" class="form-control" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="patientFormModal">Cancel</button>
+          <button type="submit" id="savePatientBtn" class="btn btn-primary">Save Patient</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Appointment Status Update Modal -->
+  <div id="appointmentStatusModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="apptModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="apptModalTitle">Update Appointment Status</h3>
+        <button type="button" class="modal-close" data-close-modal="appointmentStatusModal">&times;</button>
+      </div>
+      <form id="appointmentStatusForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="apptFormId" />
+          <div id="apptModalAlert" class="alert hidden" role="alert"></div>
+          <div id="apptModalSummary" style="margin-bottom: 1rem; font-size: 0.92rem; color: var(--text-secondary);"></div>
+          <div class="form-group">
+            <label for="apptNewStatus">Appointment Status</label>
+            <select id="apptNewStatus" class="form-control" required>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="apptAdminNotes">Administrative Notes <span style="color: var(--danger);">*</span></label>
+            <textarea id="apptAdminNotes" class="form-control" rows="3" placeholder="Required: enter instructions or administrative notes (min 3 characters)..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="appointmentStatusModal">Cancel</button>
+          <button type="submit" class="btn btn-teal">Update Appointment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    &copy; 2026 Maha Care Hospital &amp; Medical Center. Administration Console.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>
