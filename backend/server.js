@@ -56,6 +56,25 @@ app.get('/health', (_req, res) => {
   });
 });
 
+// Database connection test endpoint
+app.get('/test-db', async (_req, res) => {
+  try {
+    const row = await db.get('SELECT CURRENT_TIMESTAMP AS now');
+    return res.status(200).json({
+      message: db.isPostgres
+        ? 'Neon connected successfully'
+        : 'Local SQLite connected (connect Neon in Vercel Storage for cloud Postgres)',
+      database: db.isPostgres ? 'postgres' : 'sqlite',
+      time: row ? row.now : null
+    });
+  } catch (error) {
+    console.error('Database connection test failed:', error);
+    return res.status(500).json({
+      message: 'Database connection failed'
+    });
+  }
+});
+
 // Serve index.html for root and /admin shortcut for Admin Portal
 app.get('/', (_req, res) => {
   res.sendFile(path.join(FRONTEND_DIR, 'index.html'));

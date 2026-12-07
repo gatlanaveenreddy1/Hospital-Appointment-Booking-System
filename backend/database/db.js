@@ -13,7 +13,17 @@ function resolvePostgresUrl() {
       typeof process.env[k] === 'string' &&
       process.env[k].startsWith('postgres')
   );
-  return prefixedKey ? process.env[prefixedKey] : '';
+  if (prefixedKey) return process.env[prefixedKey];
+
+  const host = process.env.POSTGRES_HOST || process.env.PGHOST;
+  const user = process.env.POSTGRES_USER || process.env.PGUSER;
+  const password = process.env.POSTGRES_PASSWORD || process.env.PGPASSWORD;
+  const database = process.env.POSTGRES_DATABASE || process.env.PGDATABASE;
+  if (host && user && password && database) {
+    return `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}/${encodeURIComponent(database)}?sslmode=require`;
+  }
+
+  return '';
 }
 
 const postgresUrl = resolvePostgresUrl();
