@@ -2,12 +2,21 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 
-const postgresUrl =
-  process.env.DATABASE_URL ||
-  process.env.POSTGRES_URL ||
-  process.env.POSTGRES_URL_NON_POOLING ||
-  '';
+function resolvePostgresUrl() {
+  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+  if (process.env.POSTGRES_URL) return process.env.POSTGRES_URL;
+  if (process.env.POSTGRES_URL_NON_POOLING) return process.env.POSTGRES_URL_NON_POOLING;
 
+  const prefixedKey = Object.keys(process.env).find(
+    (k) =>
+      (k.endsWith('_DATABASE_URL') || k.endsWith('_POSTGRES_URL')) &&
+      typeof process.env[k] === 'string' &&
+      process.env[k].startsWith('postgres')
+  );
+  return prefixedKey ? process.env[prefixedKey] : '';
+}
+
+const postgresUrl = resolvePostgresUrl();
 const isPostgres = Boolean(postgresUrl);
 
 function convertPlaceholdersToPg(sql) {
