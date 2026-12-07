@@ -117,7 +117,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       grid.innerHTML = `
         <div class="card" style="grid-column: 1 / -1;">
           <div class="empty-state">
-            <div class="empty-state-icon">&#129658;</div>
+            <div class="empty-state-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
             <h3>No Doctors Found</h3>
             <p>Try adjusting your search, department, or booking status filters.</p>
           </div>
