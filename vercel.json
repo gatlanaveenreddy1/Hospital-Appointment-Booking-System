@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "outputDirectory": "frontend",
+  "buildCommand": "node -e \"require('fs').cpSync('frontend', 'public', { recursive: true })\"",
   "functions": {
     "api/index.js": {
       "maxDuration": 30,
@@ -9,34 +9,9 @@
     }
   },
   "rewrites": [
-    { "source": "/health", "destination": "/api/index" },
-    { "source": "/login", "destination": "/api/index" },
-    { "source": "/login/", "destination": "/api/index" },
-    { "source": "/register", "destination": "/api/index" },
-    { "source": "/register/", "destination": "/api/index" },
-    { "source": "/logout", "destination": "/api/index" },
-    { "source": "/logout/", "destination": "/api/index" },
-    { "source": "/dashboard", "destination": "/api/index" },
-    { "source": "/dashboard/", "destination": "/api/index" },
-    { "source": "/departments", "destination": "/api/index" },
-    { "source": "/departments/", "destination": "/api/index" },
-    { "source": "/doctors", "destination": "/api/index" },
-    { "source": "/doctors/", "destination": "/api/index" },
-    { "source": "/doctors/:id", "destination": "/api/index" },
-    { "source": "/doctors/:id/", "destination": "/api/index" },
-    { "source": "/appointments", "destination": "/api/index" },
-    { "source": "/appointments/", "destination": "/api/index" },
-    { "source": "/appointments/history", "destination": "/api/index" },
-    { "source": "/appointments/history/", "destination": "/api/index" },
-    { "source": "/appointments/:id/cancel", "destination": "/api/index" },
-    { "source": "/appointments/:id/cancel/", "destination": "/api/index" },
-    { "source": "/profile", "destination": "/api/index" },
-    { "source": "/profile/", "destination": "/api/index" },
-    { "source": "/admin", "destination": "/api/index" },
-    { "source": "/admin/", "destination": "/api/index" },
-    { "source": "/admin/:path*", "destination": "/api/index" },
-    { "source": "/doctor", "destination": "/api/index" },
-    { "source": "/doctor/", "destination": "/api/index" },
-    { "source": "/doctor/:path*", "destination": "/api/index" }
+    {
+      "source": "/(.*)",
+      "destination": "/api/index.js"
+    }
   ]
 }

@@ -1,5 +1,7 @@
 node_modules/
 .env
+public/
+.vercel/
 backend/database/*.db
 backend/database/*.db-journal
 backend/database/*.db-wal
