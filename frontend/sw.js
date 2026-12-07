@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maha-care-app-v9';
+const CACHE_NAME = 'maha-care-app-v10';
 
 const APP_SHELL_ASSETS = [
   '/',
@@ -43,26 +43,39 @@ const API_PATH_PREFIXES = [
   '/appointments',
   '/profile',
   '/admin/',
+  '/doctor/',
   '/health'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL_ASSETS)).then(() => self.skipWaiting())
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.addAll(APP_SHELL_ASSETS);
+      await self.skipWaiting();
+    })()
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+      await self.clients.claim();
+    })()
   );
 });
 
 function isApiRequest(url) {
-  if (url.pathname.endsWith('.html') || url.pathname.endsWith('.css') || url.pathname.endsWith('.js') || url.pathname.endsWith('.png') || url.pathname.endsWith('.svg') || url.pathname.endsWith('.json')) {
+  if (
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.png') ||
+    url.pathname.endsWith('.svg') ||
+    url.pathname.endsWith('.json')
+  ) {
     return false;
   }
   return API_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix));
@@ -77,20 +90,28 @@ self.addEventListener('fetch', (event) => {
 
   // Never cache live API responses
   if (isApiRequest(url)) {
-    event.respondWith(fetch(request));
+    event.respondWith(
+      (async () => {
+        return await fetch(request);
+      })()
+    );
     return;
   }
 
   // Network-first with cache fallback for HTML/CSS/JS/icons
   event.respondWith(
-    fetch(request)
-      .then((networkRes) => {
+    (async () => {
+      try {
+        const networkRes = await fetch(request);
         if (networkRes && networkRes.ok) {
           const clone = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, clone);
         }
         return networkRes;
-      })
-      .catch(() => caches.match(request))
+      } catch (_err) {
+        return await caches.match(request);
+      }
+    })()
   );
 });

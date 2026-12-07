@@ -191,7 +191,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       .join('');
 
     grid.querySelectorAll('.view-doctor-btn').forEach((btn) => {
-      btn.addEventListener('click', () => openDoctorDetails(btn.dataset.id));
+      btn.addEventListener('click', async () => {
+        await openDoctorDetails(btn.dataset.id);
+      });
     });
     grid.querySelectorAll('.cancel-booking-btn').forEach((btn) => {
       btn.addEventListener('click', () => openCancelModal(Number(btn.dataset.doctorId), Number(btn.dataset.aptId)));
@@ -216,11 +218,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   document.querySelectorAll('#bookingFilterBar .tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       document.querySelectorAll('#bookingFilterBar .tab-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       activeBookingFilter = btn.dataset.bookingFilter;
-      loadDoctors().catch(() => {});
+      try {
+        await loadDoctors();
+      } catch (err) {
+        HospitalAPI.showAlert('doctorsAlert', err.message || 'Failed to load doctors.', 'error');
+      }
     });
   });
 
@@ -299,10 +305,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   let debounceTimer = null;
   searchInput.addEventListener('input', () => {
     clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => loadDoctors().catch(() => {}), 250);
+    debounceTimer = setTimeout(async () => {
+      try {
+        await loadDoctors();
+      } catch (err) {
+        HospitalAPI.showAlert('doctorsAlert', err.message || 'Failed to search doctors.', 'error');
+      }
+    }, 250);
   });
-  deptSelect.addEventListener('change', () => loadDoctors().catch(() => {}));
-  availSelect.addEventListener('change', () => loadDoctors().catch(() => {}));
+  deptSelect.addEventListener('change', async () => {
+    try {
+      await loadDoctors();
+    } catch (err) {
+      HospitalAPI.showAlert('doctorsAlert', err.message || 'Failed to filter doctors.', 'error');
+    }
+  });
+  availSelect.addEventListener('change', async () => {
+    try {
+      await loadDoctors();
+    } catch (err) {
+      HospitalAPI.showAlert('doctorsAlert', err.message || 'Failed to filter doctors.', 'error');
+    }
+  });
 
   try {
     await loadDepartments();

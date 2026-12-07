@@ -116,20 +116,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     `;
   }
 
-  statusFilter.addEventListener('change', () => {
+  statusFilter.addEventListener('change', async () => {
     syncTabsWithSelect(statusFilter.value);
-    loadHistory().catch((err) => {
+    try {
+      await loadHistory();
+    } catch (err) {
       HospitalAPI.showAlert('historyAlert', err.message || 'Failed to filter appointment history.', 'error');
-    });
+    }
   });
 
   tabButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       statusFilter.value = btn.dataset.histStatus;
       syncTabsWithSelect(statusFilter.value);
-      loadHistory().catch((err) => {
+      try {
+        await loadHistory();
+      } catch (err) {
         HospitalAPI.showAlert('historyAlert', err.message || 'Failed to filter appointment history.', 'error');
-      });
+      }
     });
   });
 

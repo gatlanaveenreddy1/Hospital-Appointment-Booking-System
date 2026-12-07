@@ -140,8 +140,12 @@ window.HospitalAPI = {
 
 // Register Progressive Web App Service Worker
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  window.addEventListener('load', async () => {
+    try {
+      await navigator.serviceWorker.register('/sw.js');
+    } catch (_err) {
+      // Ignore registration error in unsupported contexts
+    }
   });
 }
 

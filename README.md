@@ -76,10 +76,11 @@ Hospital/
    npm start
    ```
 
-5. Open the application in your browser:
-   - Patient Login: `http://localhost:3000/`
-   - Doctor Login: `http://localhost:3000/doctor-login.html` (or `/doctor`)
-   - Admin Login: `http://localhost:3000/admin-login.html` (or `/admin`)
+5. Open the application in your browser at your configured server or deployment URL:
+   - Patient Login: `/` (or `/index.html`)
+   - Patient Registration: `/register.html`
+   - Doctor Login: `/doctor-login.html` (or `/doctor`)
+   - Admin Login: `/admin-login.html` (or `/admin`)
 
 ## Sample Database Credentials
 

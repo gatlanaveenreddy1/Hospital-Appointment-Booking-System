@@ -64,10 +64,14 @@ async function startServer(port = PORT) {
 }
 
 if (require.main === module) {
-  startServer().catch((err) => {
-    console.error('Failed to start server:', err);
-    process.exit(1);
-  });
+  (async () => {
+    try {
+      await startServer();
+    } catch (err) {
+      console.error('Failed to start server:', err);
+      process.exit(1);
+    }
+  })();
 }
 
 module.exports = { app, startServer };

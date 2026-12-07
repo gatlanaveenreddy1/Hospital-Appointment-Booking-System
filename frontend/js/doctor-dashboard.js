@@ -249,9 +249,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   let searchTimer = null;
   searchInput.addEventListener('input', () => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => loadAppointments().catch(() => {}), 250);
+    searchTimer = setTimeout(async () => {
+      try {
+        await loadAppointments();
+      } catch (err) {
+        HospitalAPI.showAlert('doctorAlert', err.message || 'Failed to search appointments.', 'error');
+      }
+    }, 250);
   });
-  statusFilter.addEventListener('change', () => loadAppointments().catch(() => {}));
+  statusFilter.addEventListener('change', async () => {
+    try {
+      await loadAppointments();
+    } catch (err) {
+      HospitalAPI.showAlert('doctorAlert', err.message || 'Failed to filter appointments.', 'error');
+    }
+  });
 
   try {
     await Promise.all([loadDashboard(), loadAppointments()]);

@@ -2,7 +2,9 @@ const path = require('path');
 const fs = require('fs');
 const sqlite3 = require('sqlite3').verbose();
 
-const defaultDbPath = path.join(__dirname, 'hospital.db');
+const defaultDbPath = process.env.VERCEL
+  ? path.join('/tmp', 'hospital.db')
+  : path.join(__dirname, 'hospital.db');
 const dbPath = process.env.DB_PATH
   ? path.resolve(process.cwd(), process.env.DB_PATH)
   : defaultDbPath;

@@ -386,16 +386,17 @@ async function seedDatabase({ force = false } = {}) {
 }
 
 if (require.main === module) {
-  const force = process.argv.includes('--force');
-  seedDatabase({ force })
-    .then((res) => {
+  (async () => {
+    const force = process.argv.includes('--force');
+    try {
+      const res = await seedDatabase({ force });
       console.log(res.message);
-      return db.close();
-    })
-    .catch((err) => {
+      await db.close();
+    } catch (err) {
       console.error('Error seeding database:', err);
       process.exit(1);
-    });
+    }
+  })();
 }
 
 module.exports = { seedDatabase };

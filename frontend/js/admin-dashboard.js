@@ -289,7 +289,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       btn.addEventListener('click', () => openDoctorModal(btn.dataset.id));
     });
     container.querySelectorAll('.delete-doc-btn').forEach((btn) => {
-      btn.addEventListener('click', () => deleteDoctor(btn.dataset.id));
+      btn.addEventListener('click', async () => {
+        await deleteDoctor(btn.dataset.id);
+      });
     });
   }
 
@@ -574,23 +576,59 @@ document.addEventListener('DOMContentLoaded', async () => {
   let apptTimer = null;
   document.getElementById('admApptSearch').addEventListener('input', () => {
     clearTimeout(apptTimer);
-    apptTimer = setTimeout(() => loadAppointments().catch(() => {}), 250);
+    apptTimer = setTimeout(async () => {
+      try {
+        await loadAppointments();
+      } catch (err) {
+        HospitalAPI.showAlert('adminAlert', err.message || 'Failed to search appointments.', 'error');
+      }
+    }, 250);
   });
-  document.getElementById('admApptStatusFilter').addEventListener('change', () => loadAppointments().catch(() => {}));
+  document.getElementById('admApptStatusFilter').addEventListener('change', async () => {
+    try {
+      await loadAppointments();
+    } catch (err) {
+      HospitalAPI.showAlert('adminAlert', err.message || 'Failed to filter appointments.', 'error');
+    }
+  });
 
   let docTimer = null;
   document.getElementById('admDocSearch').addEventListener('input', () => {
     clearTimeout(docTimer);
-    docTimer = setTimeout(() => loadDoctors().catch(() => {}), 250);
+    docTimer = setTimeout(async () => {
+      try {
+        await loadDoctors();
+      } catch (err) {
+        HospitalAPI.showAlert('adminAlert', err.message || 'Failed to search doctors.', 'error');
+      }
+    }, 250);
   });
-  document.getElementById('admDocDeptFilter').addEventListener('change', () => loadDoctors().catch(() => {}));
+  document.getElementById('admDocDeptFilter').addEventListener('change', async () => {
+    try {
+      await loadDoctors();
+    } catch (err) {
+      HospitalAPI.showAlert('adminAlert', err.message || 'Failed to filter doctors.', 'error');
+    }
+  });
 
   let patTimer = null;
   document.getElementById('admPatientSearch').addEventListener('input', () => {
     clearTimeout(patTimer);
-    patTimer = setTimeout(() => loadPatients().catch(() => {}), 250);
+    patTimer = setTimeout(async () => {
+      try {
+        await loadPatients();
+      } catch (err) {
+        HospitalAPI.showAlert('adminAlert', err.message || 'Failed to search patients.', 'error');
+      }
+    }, 250);
   });
-  document.getElementById('admPatientStatusFilter').addEventListener('change', () => loadPatients().catch(() => {}));
+  document.getElementById('admPatientStatusFilter').addEventListener('change', async () => {
+    try {
+      await loadPatients();
+    } catch (err) {
+      HospitalAPI.showAlert('adminAlert', err.message || 'Failed to filter patients.', 'error');
+    }
+  });
 
   try {
     await loadDashboardStats();

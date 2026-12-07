@@ -121,11 +121,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (preselectDoctorId) {
       doctorSelect.value = String(preselectDoctorId);
-      handleDoctorChange();
+      await handleDoctorChange();
     }
   }
 
-  function handleDoctorChange() {
+  async function handleDoctorChange() {
     const docId = Number(doctorSelect.value);
     selectedDoctor = currentDoctors.find((d) => d.id === docId) || null;
     slotHiddenInput.value = '';
@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (selectedDoctor) {
       dateHint.textContent = `Available days: ${selectedDoctor.available_days} (${selectedDoctor.available_time_start} – ${selectedDoctor.available_time_end})`;
       if (dateInput.value) {
-        loadAvailableSlots();
+        await loadAvailableSlots();
       } else {
         clearSlotSelection();
       }
@@ -232,16 +232,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     reasonCounter.textContent = `${reasonInput.value.length} / 500 characters`;
   });
 
-  deptSelect.addEventListener('change', () => {
-    loadDoctorsForDepartment(deptSelect.value).catch((err) => {
+  deptSelect.addEventListener('change', async () => {
+    try {
+      await loadDoctorsForDepartment(deptSelect.value);
+    } catch (err) {
       HospitalAPI.showAlert('bookingAlert', err.message, 'error');
-    });
+    }
   });
 
-  doctorSelect.addEventListener('change', handleDoctorChange);
-  dateInput.addEventListener('change', () => {
+  doctorSelect.addEventListener('change', async () => {
+    await handleDoctorChange();
+  });
+  dateInput.addEventListener('change', async () => {
     if (doctorSelect.value) {
-      loadAvailableSlots();
+      await loadAvailableSlots();
     } else {
       renderSummary();
     }

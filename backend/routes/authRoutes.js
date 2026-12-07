@@ -156,8 +156,8 @@ router.post('/login', async (req, res, next) => {
   }
 });
 
-// POST /logout/ - Clears patient and/or admin session cookies
-router.post('/logout', (req, res) => {
+// POST /logout/ - Clears patient, doctor, and/or admin session cookies
+router.post('/logout', async (req, res) => {
   const clearOpts = {
     httpOnly: true,
     sameSite: 'lax',
