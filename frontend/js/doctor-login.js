@@ -31,11 +31,12 @@ document.addEventListener('DOMContentLoaded', () => {
     submitBtn.textContent = 'Signing In...';
 
     try {
-      await HospitalAPI.apiRequest('/doctor/login/', {
+      const res = await HospitalAPI.apiRequest('/doctor/login/', {
         method: 'POST',
         body: { email, password },
         redirectOn401: false
       });
+      HospitalAPI.saveAuthToken('doctor', res.token);
       window.location.href = '/doctor-dashboard.html';
     } catch (err) {
       HospitalAPI.showAlert('doctorLoginAlert', err.message || 'Invalid doctor credentials.', 'error');

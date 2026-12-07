@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     submitBtn.textContent = 'Creating Account...';
 
     try {
-      await HospitalAPI.apiRequest('/register/', {
+      const res = await HospitalAPI.apiRequest('/register/', {
         method: 'POST',
         body: {
           full_name,
@@ -84,6 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
         redirectOn401: false
       });
 
+      HospitalAPI.saveAuthToken('patient', res.token);
       window.location.href = '/dashboard.html';
     } catch (err) {
       HospitalAPI.showAlert('registerAlert', err.message || 'Unable to register account.', 'error');

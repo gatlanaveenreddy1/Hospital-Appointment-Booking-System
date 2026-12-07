@@ -4,6 +4,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 
 const { seedDatabase } = require('./database/seed');
+const db = require('./database/db');
 const authRoutes = require('./routes/authRoutes');
 const patientRoutes = require('./routes/patientRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
@@ -34,7 +35,12 @@ app.use('/doctor', doctorPortalRoutes);
 
 // Health check
 app.get('/health', (_req, res) => {
-  res.status(200).json({ status: 'ok', service: 'Maha Care Hospital Management API' });
+  res.status(200).json({
+    status: 'ok',
+    service: 'Maha Care Hospital Management API',
+    database: db.isPostgres ? 'postgres' : 'sqlite',
+    persistent_cloud_db: Boolean(db.isPostgres)
+  });
 });
 
 // Serve index.html for root and /admin shortcut for Admin Portal

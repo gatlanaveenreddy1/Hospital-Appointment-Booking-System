@@ -31,11 +31,12 @@ document.addEventListener('DOMContentLoaded', () => {
     submitBtn.textContent = 'Signing In...';
 
     try {
-      await HospitalAPI.apiRequest('/admin/login/', {
+      const res = await HospitalAPI.apiRequest('/admin/login/', {
         method: 'POST',
         body: { email, password },
         redirectOn401: false
       });
+      HospitalAPI.saveAuthToken('admin', res.token);
       window.location.href = '/admin-dashboard.html';
     } catch (err) {
       HospitalAPI.showAlert('adminLoginAlert', err.message || 'Invalid administrator credentials.', 'error');

@@ -58,12 +58,53 @@ function extractErrorMessage(data, rawText, status) {
   return `Request failed with status ${status}`;
 }
 
+const TOKEN_KEYS = {
+  patient: 'mahacare_token_patient',
+  admin: 'mahacare_token_admin',
+  doctor: 'mahacare_token_doctor'
+};
+
+function saveAuthToken(role, token) {
+  try {
+    if (role && token && TOKEN_KEYS[role]) {
+      localStorage.setItem(TOKEN_KEYS[role], token);
+    }
+  } catch (_err) {
+    // Ignore storage errors
+  }
+}
+
+function getAuthToken(role) {
+  try {
+    return role && TOKEN_KEYS[role] ? localStorage.getItem(TOKEN_KEYS[role]) : null;
+  } catch (_err) {
+    return null;
+  }
+}
+
+function clearAuthToken(role) {
+  try {
+    if (role && TOKEN_KEYS[role]) {
+      localStorage.removeItem(TOKEN_KEYS[role]);
+    } else {
+      Object.values(TOKEN_KEYS).forEach((k) => localStorage.removeItem(k));
+    }
+  } catch (_err) {
+    // Ignore storage errors
+  }
+}
+
 async function apiRequest(url, options = {}) {
   const { method = 'GET', body = null, authRole = 'patient', redirectOn401 = true } = options;
 
   const headers = {
     Accept: 'application/json'
   };
+
+  const token = getAuthToken(authRole);
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
 
   const fetchOptions = {
     method,
@@ -86,6 +127,9 @@ async function apiRequest(url, options = {}) {
   }
 
   if (!response.ok) {
+    if (response.status === 401) {
+      clearAuthToken(authRole);
+    }
     if (response.status === 401 && redirectOn401) {
       if (authRole === 'admin') {
         window.location.href = '/admin-login.html';
@@ -129,6 +173,7 @@ function initLogoutButton(buttonId, role = 'patient') {
     } catch (_err) {
       // Proceed with redirect even if session already expired
     } finally {
+      clearAuthToken(role);
       if (role === 'admin') {
         window.location.href = '/admin-login.html';
       } else if (role === 'doctor') {
@@ -162,7 +207,9 @@ window.HospitalAPI = {
   initMobileNav,
   initLogoutButton,
   getTodayIso,
-  formatCurrencyINR
+  formatCurrencyINR,
+  saveAuthToken,
+  clearAuthToken
 };
 
 // Register Progressive Web App Service Worker
