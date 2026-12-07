@@ -1,15 +1,5 @@
-let bcryptLib;
+// Pure-JS bcryptjs works identically to bcrypt across all OSes and Vercel
+// serverless runtimes without native C++ addon compilation or ABI issues.
+const bcrypt = require('bcryptjs');
 
-// Prefer pure-JS bcryptjs on Vercel serverless to avoid native addon ABI mismatches,
-// while supporting native bcrypt locally when available.
-if (process.env.VERCEL) {
-  bcryptLib = require('bcryptjs');
-} else {
-  try {
-    bcryptLib = require('bcrypt');
-  } catch (_err) {
-    bcryptLib = require('bcryptjs');
-  }
-}
-
-module.exports = bcryptLib;
+module.exports = bcrypt;

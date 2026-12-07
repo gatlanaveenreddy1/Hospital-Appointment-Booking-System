@@ -13,11 +13,15 @@ fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 let driver = null;
 
 try {
-  // Node 22.5+ / 24 / 26 built-in SQLite (zero native addon compilation on Vercel)
+  // Built-in Node.js SQLite (Node 22.13+ / 24 / 26)
   const { DatabaseSync } = require('node:sqlite');
   const nativeDb = new DatabaseSync(dbPath);
   nativeDb.exec('PRAGMA foreign_keys = ON;');
-  nativeDb.exec('PRAGMA journal_mode = WAL;');
+  try {
+    nativeDb.exec('PRAGMA journal_mode = WAL;');
+  } catch (_walErr) {
+    // Ignore WAL pragma error on ephemeral/overlay filesystems
+  }
 
   driver = {
     async run(sql, params = []) {
@@ -42,60 +46,100 @@ try {
       nativeDb.close();
     }
   };
-} catch (_err) {
-  // Fallback to sqlite3 npm package on older Node versions
-  const sqlite3 = require('sqlite3').verbose();
-  const rawDb = new sqlite3.Database(dbPath, (err) => {
-    if (err) {
-      console.error('Failed to connect to SQLite database:', err.message);
-    }
-  });
+} catch (_nodeSqliteErr) {
+  // Pure-JS/WASM SQLite fallback (works on all Node versions and serverless environments)
+  const initSqlJs = require('sql.js');
+  const wasmPath = require.resolve('sql.js/dist/sql-wasm.wasm');
 
-  rawDb.serialize(() => {
-    rawDb.run('PRAGMA foreign_keys = ON;');
-    rawDb.run('PRAGMA journal_mode = WAL;');
-  });
+  let sqlDb = null;
+  let sqlReadyPromise = null;
+
+  async function getSqlDb() {
+    if (sqlDb) return sqlDb;
+    if (!sqlReadyPromise) {
+      sqlReadyPromise = (async () => {
+        const wasmBinary = fs.readFileSync(wasmPath);
+        const SQL = await initSqlJs({ wasmBinary });
+        if (fs.existsSync(dbPath)) {
+          const fileBuffer = fs.readFileSync(dbPath);
+          sqlDb = new SQL.Database(fileBuffer);
+        } else {
+          sqlDb = new SQL.Database();
+        }
+        sqlDb.exec('PRAGMA foreign_keys = ON;');
+        return sqlDb;
+      })();
+    }
+    return sqlReadyPromise;
+  }
+
+  function persistSqlDb(database) {
+    const data = database.export();
+    fs.writeFileSync(dbPath, Buffer.from(data));
+  }
+
+  function normalizeSqlError(err) {
+    const msg = String((err && err.message) || '');
+    if (msg.toLowerCase().includes('constraint')) {
+      err.code = 'SQLITE_CONSTRAINT';
+    }
+    return err;
+  }
 
   driver = {
-    run(sql, params = []) {
-      return new Promise((resolve, reject) => {
-        rawDb.run(sql, params, function onRun(err) {
-          if (err) return reject(err);
-          resolve({ lastID: this.lastID, changes: this.changes });
-        });
-      });
+    async run(sql, params = []) {
+      const database = await getSqlDb();
+      try {
+        database.run(sql, params);
+        const idRes = database.exec('SELECT last_insert_rowid() AS id');
+        const lastID = idRes.length > 0 && idRes[0].values.length > 0 ? Number(idRes[0].values[0][0]) : 0;
+        const changes = Number(database.getRowsModified());
+        persistSqlDb(database);
+        return { lastID, changes };
+      } catch (err) {
+        throw normalizeSqlError(err);
+      }
     },
-    get(sql, params = []) {
-      return new Promise((resolve, reject) => {
-        rawDb.get(sql, params, (err, row) => {
-          if (err) return reject(err);
-          resolve(row);
-        });
-      });
+    async get(sql, params = []) {
+      const database = await getSqlDb();
+      const stmt = database.prepare(sql);
+      try {
+        stmt.bind(params);
+        return stmt.step() ? stmt.getAsObject() : undefined;
+      } finally {
+        stmt.free();
+      }
     },
-    all(sql, params = []) {
-      return new Promise((resolve, reject) => {
-        rawDb.all(sql, params, (err, rows) => {
-          if (err) return reject(err);
-          resolve(rows);
-        });
-      });
+    async all(sql, params = []) {
+      const database = await getSqlDb();
+      const stmt = database.prepare(sql);
+      try {
+        stmt.bind(params);
+        const rows = [];
+        while (stmt.step()) {
+          rows.push(stmt.getAsObject());
+        }
+        return rows;
+      } finally {
+        stmt.free();
+      }
     },
-    exec(sql) {
-      return new Promise((resolve, reject) => {
-        rawDb.exec(sql, (err) => {
-          if (err) return reject(err);
-          resolve();
-        });
-      });
+    async exec(sql) {
+      const database = await getSqlDb();
+      try {
+        database.exec(sql);
+        persistSqlDb(database);
+      } catch (err) {
+        throw normalizeSqlError(err);
+      }
     },
-    close() {
-      return new Promise((resolve, reject) => {
-        rawDb.close((err) => {
-          if (err) return reject(err);
-          resolve();
-        });
-      });
+    async close() {
+      if (sqlDb) {
+        persistSqlDb(sqlDb);
+        sqlDb.close();
+        sqlDb = null;
+        sqlReadyPromise = null;
+      }
     }
   };
 }

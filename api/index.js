@@ -21,6 +21,13 @@ async function ensureInitialized() {
 }
 
 module.exports = async (req, res) => {
-  await ensureInitialized();
-  return app(req, res);
+  try {
+    await ensureInitialized();
+    return app(req, res);
+  } catch (err) {
+    console.error('Vercel handler error:', err);
+    return res.status(500).json({
+      error: err && err.message ? err.message : 'Server initialization failed.'
+    });
+  }
 };
