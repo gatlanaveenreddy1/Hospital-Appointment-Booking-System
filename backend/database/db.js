@@ -1,13 +1,49 @@
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
-const defaultDbPath = process.env.VERCEL
-  ? path.join('/tmp', 'hospital.db')
-  : path.join(__dirname, 'hospital.db');
-const dbPath = process.env.DB_PATH
-  ? path.resolve(process.cwd(), process.env.DB_PATH)
-  : defaultDbPath;
+function isDirWritable(dirPath) {
+  try {
+    fs.mkdirSync(dirPath, { recursive: true });
+    fs.accessSync(dirPath, fs.constants.W_OK);
+    const probe = path.join(dirPath, `.write-probe-${process.pid}-${Date.now()}`);
+    fs.writeFileSync(probe, '');
+    fs.unlinkSync(probe);
+    return true;
+  } catch (_err) {
+    return false;
+  }
+}
 
+function resolveDbPath() {
+  const isServerless = Boolean(
+    process.env.VERCEL ||
+      process.env.VERCEL_ENV ||
+      process.env.VERCEL_URL ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME ||
+      __dirname.startsWith('/var/task') ||
+      process.cwd().startsWith('/var/task')
+  );
+
+  const tmpFallback = path.join(process.platform === 'win32' ? os.tmpdir() : '/tmp', 'hospital.db');
+
+  if (process.env.DB_PATH) {
+    const customPath = path.resolve(process.cwd(), process.env.DB_PATH);
+    if (isDirWritable(path.dirname(customPath))) {
+      return customPath;
+    }
+    return tmpFallback;
+  }
+
+  if (isServerless) {
+    return tmpFallback;
+  }
+
+  const localPath = path.join(__dirname, 'hospital.db');
+  return isDirWritable(path.dirname(localPath)) ? localPath : tmpFallback;
+}
+
+const dbPath = resolveDbPath();
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
 let driver = null;
